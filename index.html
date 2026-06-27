@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>學生申訴流程法規查核輔助系統</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap header-grid">
+        <div>
+          <p class="eyebrow">Student Appeal Procedure Checkdesk</p>
+          <h1>學生申訴流程法規查核輔助系統</h1>
+          <p class="lead">給國民小學承辦人使用的流程查核工具，只協助檢核分流、期限、文件、申評會組成、特教加嚴、迴避、調查、評議、送達、救濟教示與歸檔。</p>
+        </div>
+        <aside class="notice-panel" aria-label="系統警語">
+          <strong>使用警語</strong>
+          <p>本系統不儲存個案資料、不送出資料、不取代申評會判斷、不判斷申訴有無理由。</p>
+        </aside>
+      </div>
+    </header>
+
+    <main>
+      <section class="section" id="screening-section">
+        <div class="wrap">
+          <div class="section-heading">
+            <p class="section-kicker">2</p>
+            <div>
+              <h2>接案快篩</h2>
+              <p>只在目前畫面即時計算；重新整理後不保留勾選狀態。</p>
+            </div>
+          </div>
+          <div id="screening-form" class="question-grid" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="section band" id="routing-section">
+        <div class="wrap">
+          <div class="section-heading">
+            <p class="section-kicker">3</p>
+            <div>
+              <h2>分流結果提示</h2>
+              <p>提示程序風險，不作成實體結論。</p>
+            </div>
+          </div>
+          <div id="routing-result" class="result-stack"></div>
+        </div>
+      </section>
+
+      <section class="section" id="deadline-section">
+        <div class="wrap">
+          <div class="section-heading">
+            <p class="section-kicker">4</p>
+            <div>
+              <h2>期限紅線</h2>
+              <p>國小、國中申訴與再申訴 40 日是高風險防呆。</p>
+            </div>
+          </div>
+          <div id="deadlines" class="deadline-grid"></div>
+        </div>
+      </section>
+
+      <section class="section band" id="flow-section">
+        <div class="wrap">
+          <div class="section-heading">
+            <p class="section-kicker">5</p>
+            <div>
+              <h2>一般學生申訴流程卡</h2>
+              <p id="flow-mode-note">通過快篩後，依節點逐項檢核。</p>
+            </div>
+          </div>
+          <div id="flow-steps" class="flow-list"></div>
+        </div>
+      </section>
+
+      <section class="section" id="committee-section">
+        <div class="wrap two-column">
+          <div>
+            <div class="section-heading compact">
+              <p class="section-kicker">6</p>
+              <div>
+                <h2>申評會組成檢核</h2>
+                <p>組成、出席與迴避事項需在開會前確認。</p>
+              </div>
+            </div>
+            <ul class="checklist">
+              <li>家長代表不得少於委員總數 1/5。</li>
+              <li>應包含法律、教育、兒童及少年權利、心理或輔導專家學者至少 1 人。</li>
+              <li>任一性別委員不得少於委員總數 1/3。</li>
+              <li>行政程序法第32條具體迴避事由仍標示為 <span class="status status-needs_check">待補查核</span>。</li>
+            </ul>
+          </div>
+          <div id="special-education-panel" class="callout callout-warning">
+            <div class="section-heading compact">
+              <p class="section-kicker">7</p>
+              <div>
+                <h2>特教加嚴檢核</h2>
+                <p>特殊教育學生仍走申訴流程，但須啟動加嚴檢核。</p>
+              </div>
+            </div>
+            <ul class="checklist">
+              <li>增聘至少 2 名與特殊教育需求相關之外部專業人員。</li>
+              <li>增聘委員於評議該案件時始具委員資格。</li>
+              <li>不受原委員人數上限限制。</li>
+              <li>應有增聘委員出席，始得開會。</li>
+              <li>評議決定書應報主管機關備查。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section band" id="nonacceptance-section">
+        <div class="wrap">
+          <div class="section-heading">
+            <p class="section-kicker">8</p>
+            <div>
+              <h2>不受理事由速查</h2>
+              <p>只供承辦人程序檢核，不自動作成不受理結論。</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>類型</th>
+                  <th>檢核問題</th>
+                  <th>承辦提醒</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>提出主體不適格</td>
+                  <td>是否非國小學生之法定代理人或實際照顧者代為提出。</td>
+                  <td>先確認是否可補正或補充身分證明。</td>
+                </tr>
+                <tr>
+                  <td>非學生申訴事項</td>
+                  <td>是否僅為一般意見、陳情、諮詢或非學生權益事項。</td>
+                  <td>保留分流紀錄並告知適當管道。</td>
+                </tr>
+                <tr>
+                  <td>疑似性平或霸凌</td>
+                  <td>是否應轉入專法程序。</td>
+                  <td>不進一般學生申訴主流程。</td>
+                </tr>
+                <tr>
+                  <td>重複案件</td>
+                  <td>是否已就同一原因事實作成評議、撤回或進入其他程序。</td>
+                  <td>由承辦人依校內案號、收文紀錄、撤回紀錄與評議決定紀錄人工查核；本工具不比對個人識別資料。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="law-section">
+        <div class="wrap">
+          <div class="section-heading">
+            <p class="section-kicker">9</p>
+            <div>
+              <h2>法規索引</h2>
+              <p>保留 verified、warning、needs_check 狀態，避免把待補事項誤當已核。</p>
+            </div>
+          </div>
+          <div id="law-index" class="law-grid"></div>
+        </div>
+      </section>
+
+      <section class="section band" id="notebook-section">
+        <div class="wrap">
+          <div class="section-heading">
+            <p class="section-kicker">10</p>
+            <div>
+              <h2>NotebookLM 協作區</h2>
+              <p>提供 Prompt 複製，不連接 NotebookLM API。</p>
+            </div>
+          </div>
+          <div id="prompt-list" class="prompt-list"></div>
+        </div>
+      </section>
+
+      <section class="section" id="privacy-section">
+        <div class="wrap two-column">
+          <div>
+            <div class="section-heading compact">
+              <p class="section-kicker">11</p>
+              <div>
+                <h2>去識別化提醒</h2>
+                <p>不要在本工具輸入或貼上可辨識個案資料。</p>
+              </div>
+            </div>
+            <ul class="tag-list">
+              <li>學生全名</li>
+              <li>身分證字號</li>
+              <li>完整班級座號</li>
+              <li>電話與地址</li>
+              <li>原始對話截圖</li>
+              <li>含臉照片</li>
+              <li>可辨識家庭背景之資料</li>
+              <li>未遮蔽姓名之會議紀錄</li>
+              <li>未去識別化之調查資料</li>
+            </ul>
+          </div>
+          <div class="callout">
+            <div class="section-heading compact">
+              <p class="section-kicker">12</p>
+              <div>
+                <h2>版本資訊</h2>
+                <p>v0.1 靜態前端 MVP</p>
+              </div>
+            </div>
+            <p>資料來源：三份 Markdown 規格文件。法源狀態依 NotebookLM 查核批次 A、B 標示。</p>
+            <p>本版不建立資料系統，不上傳檔案，不自動寄送，不產生決定書。</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="copy-status" class="copy-status" role="status" aria-live="polite"></div>
+
+    <script src="src/data/laws.js"></script>
+    <script src="src/data/screeningQuestions.js"></script>
+    <script src="src/data/flowSteps.js"></script>
+    <script src="src/data/deadlines.js"></script>
+    <script src="src/data/notebookPrompts.js"></script>
+    <script src="src/data/riskRules.js"></script>
+    <script src="src/main.js"></script>
+  </body>
+</html>
