@@ -158,6 +158,41 @@ h3 {
   font-size: 0.84rem;
 }
 
+.page-nav {
+  position: sticky;
+  top: 0;
+  z-index: 9;
+  border-bottom: 1px solid var(--line);
+  background: rgba(251, 250, 244, 0.96);
+  backdrop-filter: blur(8px);
+}
+
+.nav-scroll {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.nav-scroll a {
+  flex: 0 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--navy);
+  padding: 7px 11px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.nav-scroll a:hover,
+.nav-scroll a:focus {
+  border-color: var(--steel);
+  background: var(--steel-soft);
+}
+
 .section {
   padding: 38px 0;
 }
@@ -609,6 +644,7 @@ th {
   .copy-button,
   .copy-status,
   .skip-link,
+  .page-nav,
   .radio-row {
     display: none !important;
   }
