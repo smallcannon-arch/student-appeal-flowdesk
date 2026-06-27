@@ -63,9 +63,13 @@
     data.screeningQuestions.forEach((question, index) => {
       screeningState[question.id] = "unknown";
       const card = createElement("article", "question-card");
+      card.setAttribute("role", "group");
+      card.setAttribute("aria-labelledby", `screening-title-${question.id}`);
       const title = createElement("div", "question-title");
       const textWrap = createElement("div");
-      textWrap.appendChild(createElement("strong", "", question.label));
+      const strong = createElement("strong", "", question.label);
+      strong.id = `screening-title-${question.id}`;
+      textWrap.appendChild(strong);
       textWrap.appendChild(createElement("p", "", question.description));
       title.appendChild(textWrap);
       title.appendChild(statusTag("verified"));
@@ -109,6 +113,7 @@
 
   function updateRouting() {
     const host = byId("routing-result");
+    const summary = byId("screening-summary");
     const flowNote = byId("flow-mode-note");
     const specialPanel = byId("special-education-panel");
     host.innerHTML = "";
@@ -116,7 +121,10 @@
     const hasGender = screeningState.gender === "yes";
     const hasBullying = screeningState.bullying === "yes";
     const hasSpecialEducation = screeningState.specialEducation === "yes";
+    const answeredCount = Object.values(screeningState).filter((value) => value !== "unknown").length;
     const majorRisks = [];
+
+    summary.textContent = `目前已回答 ${answeredCount} / ${data.screeningQuestions.length} 題。快篩只在本頁即時計算，不會儲存。`;
 
     if (hasGender) {
       addResult(host, "warning", "疑似性平事件", "提示轉入性平程序，不進一般學生申訴主流程。", ["warning"]);

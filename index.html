@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
+    <a class="skip-link" href="#screening-section">跳到接案快篩</a>
     <header class="site-header">
       <div class="wrap header-grid">
         <div>
@@ -17,6 +18,11 @@
         <aside class="notice-panel" aria-label="系統警語">
           <strong>使用警語</strong>
           <p>本系統不儲存個案資料、不送出資料、不取代申評會判斷、不判斷申訴有無理由。</p>
+          <ul class="mini-list" aria-label="資料安全限制">
+            <li>不使用瀏覽器儲存</li>
+            <li>不連接 API</li>
+            <li>不提供檔案上傳</li>
+          </ul>
         </aside>
       </div>
     </header>
@@ -31,6 +37,7 @@
               <p>只在目前畫面即時計算；重新整理後不保留勾選狀態。</p>
             </div>
           </div>
+          <div id="screening-summary" class="screening-summary" role="status" aria-live="polite"></div>
           <div id="screening-form" class="question-grid" aria-live="polite"></div>
         </div>
       </section>
@@ -213,6 +220,7 @@
             </div>
             <p>資料來源：三份 Markdown 規格文件。法源狀態依 NotebookLM 查核批次 A、B 標示。</p>
             <p>本版不建立資料系統，不上傳檔案，不自動寄送，不產生決定書。</p>
+            <p>列印時會保留主要檢核內容，隱藏複製按鈕與互動提示。</p>
           </div>
         </div>
       </section>
