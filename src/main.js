@@ -257,11 +257,33 @@
     });
   }
 
+  function renderReferenceLists() {
+    const tbody = document.querySelector("#nonacceptance-section tbody");
+    tbody.innerHTML = "";
+    data.nonAcceptanceReasons.forEach((item) => {
+      const row = document.createElement("tr");
+      const type = createElement("td");
+      type.appendChild(createElement("strong", "", item.type));
+      type.appendChild(renderStatuses(item.status));
+      row.appendChild(type);
+      row.appendChild(createElement("td", "", item.question));
+      row.appendChild(createElement("td", "", item.reminder));
+      tbody.appendChild(row);
+    });
+
+    const privacyList = byId("privacy-list");
+    privacyList.innerHTML = "";
+    data.privacyItems.forEach((item) => {
+      privacyList.appendChild(createElement("li", "", item));
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     renderScreening();
     renderDeadlines();
     renderFlowSteps();
     renderLaws();
     renderPrompts();
+    renderReferenceLists();
   });
 })();
