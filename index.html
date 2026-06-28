@@ -8,6 +8,11 @@
   </head>
   <body>
     <a class="skip-link" href="#screening-section">跳到程序入口檢核</a>
+    <noscript>
+      <div class="noscript-panel" role="note">
+        JavaScript 未啟用時，互動檢核與資料卡不會載入；請改閱讀 docs/student-appeal-checkdesk/ 內的 SOP、法規來源與開發規格作為靜態參考。
+      </div>
+    </noscript>
     <header class="site-header">
       <div class="wrap header-grid">
         <div>
@@ -42,34 +47,47 @@
     </nav>
 
     <main>
-      <section class="section" id="screening-section">
+      <section class="section intake-zone" id="screening-section">
         <div class="wrap">
-          <div class="section-heading">
-            <p class="section-kicker">2</p>
-            <div>
-              <h2>程序入口檢核</h2>
-              <p>先做管轄分流，再做一般申訴受理要件；只在目前畫面即時計算，重新整理後不保留勾選狀態。</p>
+          <div class="intake-shell">
+            <div class="intake-primary">
+              <div class="section-heading">
+                <p class="section-kicker">2</p>
+                <div>
+                  <h2>程序入口檢核</h2>
+                  <p>先做管轄分流，再做一般申訴受理要件；只在目前畫面即時計算，重新整理後不保留勾選狀態。</p>
+                </div>
+              </div>
+              <div id="screening-summary" class="screening-summary" role="status" aria-live="polite"></div>
+              <div id="screening-form" class="question-grid" aria-live="polite"></div>
             </div>
+
+            <section class="intake-result" id="routing-section" aria-labelledby="routing-title">
+              <div class="section-heading compact">
+                <p class="section-kicker">3</p>
+                <div>
+                  <h2 id="routing-title">程序結論與下一步</h2>
+                  <p>第一層作成程序分流判定；通過後才進入受理要件，最後銜接一般申訴流程卡。</p>
+                </div>
+              </div>
+              <div id="routing-result" class="result-stack"></div>
+              <p class="routing-principle">本工具就程序面提供分流與檢核；個案實體爭議之決定屬申訴評議委員會或其他權責機關職權。</p>
+            </section>
           </div>
-          <div id="screening-summary" class="screening-summary" role="status" aria-live="polite"></div>
-          <div id="screening-form" class="question-grid" aria-live="polite"></div>
         </div>
       </section>
 
-      <section class="section band" id="routing-section">
+      <section class="section primary-flow-lead">
         <div class="wrap">
-          <div class="section-heading">
-            <p class="section-kicker">3</p>
-            <div>
-              <h2>三段結論提示</h2>
-              <p>以一張主結論提示下一步：轉出、補確認、受理要件檢核或進入流程卡。</p>
-            </div>
+          <div class="mainline-label">
+            <span>主體檢核</span>
+            <strong>第三層才進入承辦流程</strong>
+            <p>入口只決定「走哪條路」；流程卡才是受理後逐項操作的主要工作區。</p>
           </div>
-          <div id="routing-result" class="result-stack"></div>
         </div>
       </section>
 
-      <section class="section" id="deadline-section">
+      <section class="section deadline-section" id="deadline-section">
         <div class="wrap">
           <div class="section-heading">
             <p class="section-kicker">4</p>
@@ -82,7 +100,7 @@
         </div>
       </section>
 
-      <section class="section band" id="flow-section">
+      <section class="section band flow-section-main" id="flow-section">
         <div class="wrap">
           <div class="section-heading">
             <p class="section-kicker">5</p>
@@ -159,7 +177,7 @@
         </div>
       </section>
 
-      <section class="section" id="law-section">
+      <section class="section reference-section" id="law-section">
         <div class="wrap">
           <div class="section-heading">
             <p class="section-kicker">9</p>
@@ -168,11 +186,14 @@
               <p>保留 verified、warning、needs_check 狀態，避免把待補事項誤當已核。</p>
             </div>
           </div>
-          <div id="law-index" class="law-grid"></div>
+          <details class="reference-details">
+            <summary>查看法規索引</summary>
+            <div id="law-index" class="law-grid"></div>
+          </details>
         </div>
       </section>
 
-      <section class="section band" id="notebook-section">
+      <section class="section reference-section" id="notebook-section">
         <div class="wrap">
           <div class="section-heading">
             <p class="section-kicker">10</p>
@@ -181,34 +202,42 @@
               <p>提供 Prompt 複製，不連接 NotebookLM API。</p>
             </div>
           </div>
-          <div id="prompt-list" class="prompt-list"></div>
+          <details class="reference-details">
+            <summary>查看 NotebookLM Prompt</summary>
+            <div id="prompt-list" class="prompt-list"></div>
+          </details>
         </div>
       </section>
 
-      <section class="section" id="privacy-section">
-        <div class="wrap two-column">
-          <div>
-            <div class="section-heading compact">
-              <p class="section-kicker">11</p>
+      <section class="section reference-section" id="privacy-section">
+        <div class="wrap">
+          <details class="reference-details">
+            <summary>查看去識別化提醒與版本資訊</summary>
+            <div class="two-column reference-grid">
               <div>
-                <h2>去識別化提醒</h2>
-                <p>不要在本工具輸入或貼上可辨識個案資料。</p>
+                <div class="section-heading compact">
+                  <p class="section-kicker">11</p>
+                  <div>
+                    <h2>去識別化提醒</h2>
+                    <p>不要在本工具輸入或貼上可辨識個案資料。</p>
+                  </div>
+                </div>
+                <ul id="privacy-list" class="tag-list"></ul>
+              </div>
+              <div class="callout">
+                <div class="section-heading compact">
+                  <p class="section-kicker">12</p>
+                  <div>
+                    <h2>版本資訊</h2>
+                    <p>v0.1 靜態前端 MVP</p>
+                  </div>
+                </div>
+                <p>資料來源：三份 Markdown 規格文件。法源狀態依 NotebookLM 查核批次 A、B 標示。</p>
+                <p>本版不建立資料系統，不上傳檔案，不自動寄送，不產生決定書。</p>
+                <p>列印時會保留主要檢核內容，隱藏複製按鈕與互動提示。</p>
               </div>
             </div>
-            <ul id="privacy-list" class="tag-list"></ul>
-          </div>
-          <div class="callout">
-            <div class="section-heading compact">
-              <p class="section-kicker">12</p>
-              <div>
-                <h2>版本資訊</h2>
-                <p>v0.1 靜態前端 MVP</p>
-              </div>
-            </div>
-            <p>資料來源：三份 Markdown 規格文件。法源狀態依 NotebookLM 查核批次 A、B 標示。</p>
-            <p>本版不建立資料系統，不上傳檔案，不自動寄送，不產生決定書。</p>
-            <p>列印時會保留主要檢核內容，隱藏複製按鈕與互動提示。</p>
-          </div>
+          </details>
         </div>
       </section>
     </main>
