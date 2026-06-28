@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
-    <a class="skip-link" href="#screening-section">跳到接案快篩</a>
+    <a class="skip-link" href="#screening-section">跳到程序入口檢核</a>
     <header class="site-header">
       <div class="wrap header-grid">
         <div>
@@ -29,8 +29,8 @@
 
     <nav class="page-nav" aria-label="頁內快速導覽">
       <div class="wrap nav-scroll">
-        <a href="#screening-section">接案快篩</a>
-        <a href="#routing-section">分流結果</a>
+        <a href="#screening-section">程序入口</a>
+        <a href="#routing-section">三段結論</a>
         <a href="#deadline-section">期限紅線</a>
         <a href="#flow-section">流程卡</a>
         <a href="#committee-section">申評會與特教</a>
@@ -47,8 +47,8 @@
           <div class="section-heading">
             <p class="section-kicker">2</p>
             <div>
-              <h2>接案快篩</h2>
-              <p>只在目前畫面即時計算；重新整理後不保留勾選狀態。</p>
+              <h2>程序入口檢核</h2>
+              <p>先做管轄分流，再做一般申訴受理要件；只在目前畫面即時計算，重新整理後不保留勾選狀態。</p>
             </div>
           </div>
           <div id="screening-summary" class="screening-summary" role="status" aria-live="polite"></div>
@@ -61,8 +61,8 @@
           <div class="section-heading">
             <p class="section-kicker">3</p>
             <div>
-              <h2>分流結果提示</h2>
-              <p>提示程序風險，不作成實體結論。</p>
+              <h2>三段結論提示</h2>
+              <p>以一張主結論提示下一步：轉出、補確認、受理要件檢核或進入流程卡。</p>
             </div>
           </div>
           <div id="routing-result" class="result-stack"></div>
@@ -88,7 +88,7 @@
             <p class="section-kicker">5</p>
             <div>
               <h2>一般學生申訴流程卡</h2>
-              <p id="flow-mode-note">通過快篩後，依節點逐項檢核。</p>
+              <p id="flow-mode-note">通過管轄分流與受理要件後，依節點逐項檢核。</p>
             </div>
           </div>
           <div id="flow-steps" class="flow-list"></div>

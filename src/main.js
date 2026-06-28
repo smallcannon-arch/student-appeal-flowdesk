@@ -56,59 +56,171 @@
     }
   }
 
+  function screeningPhases() {
+    if (data.screeningPhases && data.screeningPhases.length) return data.screeningPhases;
+    return [
+      {
+        id: "screening",
+        title: "程序入口檢核",
+        description: "程序入口檢核。",
+        questions: data.screeningQuestions || [],
+      },
+    ];
+  }
+
+  function questionsFor(phaseId) {
+    const phase = screeningPhases().find((item) => item.id === phaseId);
+    return phase ? phase.questions : [];
+  }
+
+  function allScreeningQuestions() {
+    return screeningPhases().flatMap((phase) => phase.questions);
+  }
+
   function renderScreening() {
     const host = byId("screening-form");
     host.innerHTML = "";
 
-    data.screeningQuestions.forEach((question, index) => {
-      screeningState[question.id] = "unknown";
-      const card = createElement("article", "question-card");
-      card.setAttribute("role", "group");
-      card.setAttribute("aria-labelledby", `screening-title-${question.id}`);
-      const title = createElement("div", "question-title");
-      const textWrap = createElement("div");
-      const strong = createElement("strong", "", question.label);
-      strong.id = `screening-title-${question.id}`;
-      textWrap.appendChild(strong);
-      textWrap.appendChild(createElement("p", "", question.description));
-      title.appendChild(textWrap);
-      title.appendChild(statusTag("verified"));
-      card.appendChild(title);
+    screeningPhases().forEach((phase) => {
+      const phaseCard = createElement("section", "screening-phase");
+      phaseCard.id = `phase-${phase.id}`;
+      phaseCard.setAttribute("aria-labelledby", `phase-title-${phase.id}`);
 
-      const radioRow = createElement("div", "radio-row");
-      [
-        ["unknown", "待確認"],
-        ["yes", "是"],
-        ["no", "否"],
-      ].forEach(([value, label]) => {
-        const option = document.createElement("label");
-        const input = document.createElement("input");
-        input.type = "radio";
-        input.name = `screening-${index}`;
-        input.value = value;
-        input.checked = value === "unknown";
-        input.addEventListener("change", () => {
-          screeningState[question.id] = value;
-          updateRouting();
+      const header = createElement("div", "phase-header");
+      const text = createElement("div");
+      const title = createElement("h3", "", phase.title);
+      title.id = `phase-title-${phase.id}`;
+      text.appendChild(title);
+      text.appendChild(createElement("p", "", phase.description));
+      header.appendChild(text);
+      header.appendChild(statusTag(phase.id === "admissibility" ? "verified" : "warning"));
+      phaseCard.appendChild(header);
+
+      const questionGrid = createElement("div", "question-grid phase-question-grid");
+      phase.questions.forEach((question) => {
+        screeningState[question.id] = screeningState[question.id] || "unknown";
+        const card = createElement("article", "question-card");
+        card.setAttribute("role", "group");
+        card.setAttribute("aria-labelledby", `screening-title-${question.id}`);
+        const questionTitle = createElement("div", "question-title");
+        const textWrap = createElement("div");
+        const strong = createElement("strong", "", question.label);
+        strong.id = `screening-title-${question.id}`;
+        textWrap.appendChild(strong);
+        textWrap.appendChild(createElement("p", "", question.description));
+        questionTitle.appendChild(textWrap);
+        questionTitle.appendChild(renderStatuses(question.status || ["verified"]));
+        card.appendChild(questionTitle);
+
+        const radioRow = createElement("div", "radio-row");
+        [
+          ["unknown", "待確認"],
+          ["yes", "是"],
+          ["no", "否"],
+        ].forEach(([value, label]) => {
+          const option = document.createElement("label");
+          const input = document.createElement("input");
+          input.type = "radio";
+          input.name = `screening-${question.id}`;
+          input.value = value;
+          input.checked = value === "unknown";
+          input.addEventListener("change", () => {
+            screeningState[question.id] = value;
+            updateRouting();
+          });
+          option.appendChild(input);
+          option.appendChild(document.createTextNode(label));
+          radioRow.appendChild(option);
         });
-        option.appendChild(input);
-        option.appendChild(document.createTextNode(label));
-        radioRow.appendChild(option);
+
+        card.appendChild(radioRow);
+        questionGrid.appendChild(card);
       });
 
-      card.appendChild(radioRow);
-      host.appendChild(card);
+      phaseCard.appendChild(questionGrid);
+      host.appendChild(phaseCard);
     });
 
     updateRouting();
   }
 
-  function addResult(host, type, title, body, statuses) {
+  function addReasonList(card, reasons) {
+    if (!reasons || reasons.length === 0) return;
+    const list = createElement("ul", "result-reasons");
+    const actions = createElement("div", "transfer-actions");
+    let hasAction = false;
+
+    reasons.forEach((reason) => {
+      const item = createElement("li");
+      item.appendChild(createElement("strong", "", reason.title));
+      item.appendChild(document.createTextNode(`：${reason.body}`));
+      item.appendChild(renderStatuses(reason.status || ["warning"]));
+      list.appendChild(item);
+
+      if (reason.actionUrl) {
+        const link = createElement("a", "text-link", reason.actionLabel || "開啟分流工具");
+        link.href = reason.actionUrl;
+        link.target = "_blank";
+        link.rel = "noopener";
+        actions.appendChild(link);
+        hasAction = true;
+      }
+    });
+
+    card.appendChild(list);
+    if (hasAction) card.appendChild(actions);
+  }
+
+  function addResult(host, type, title, body, statuses, reasons) {
     const card = createElement("article", `result-card ${type}`);
     card.appendChild(createElement("strong", "", title));
     card.appendChild(createElement("p", "", body));
     card.appendChild(renderStatuses(statuses));
+    addReasonList(card, reasons);
     host.appendChild(card);
+  }
+
+  function setPhaseVisible(phaseId, isVisible) {
+    const phase = byId(`phase-${phaseId}`);
+    if (!phase) return;
+    phase.hidden = !isVisible;
+    phase.querySelectorAll("input").forEach((input) => {
+      input.disabled = !isVisible;
+    });
+  }
+
+  function issueForQuestion(question) {
+    const value = screeningState[question.id];
+    if (value === "unknown") {
+      return {
+        type: "missing",
+        title: "待確認",
+        body: question.label,
+        status: ["warning"],
+      };
+    }
+
+    if (question.yesMode === "transfer" && value === "yes") {
+      return {
+        type: "transfer",
+        title: question.yesTitle,
+        body: question.yesBody,
+        status: question.status || ["warning"],
+        actionLabel: question.actionLabel,
+        actionUrl: question.actionUrl,
+      };
+    }
+
+    if (question.expected && value !== question.expected) {
+      return {
+        type: "block",
+        title: question.noTitle,
+        body: question.noBody,
+        status: question.status || ["warning"],
+      };
+    }
+
+    return null;
   }
 
   function updateRouting() {
@@ -118,55 +230,65 @@
     const specialPanel = byId("special-education-panel");
     host.innerHTML = "";
 
-    const hasGender = screeningState.gender === "yes";
-    const hasBullying = screeningState.bullying === "yes";
+    const jurisdictionQuestions = questionsFor("jurisdiction");
+    const admissibilityQuestions = questionsFor("admissibility");
     const hasSpecialEducation = screeningState.specialEducation === "yes";
-    const answeredCount = Object.values(screeningState).filter((value) => value !== "unknown").length;
-    const majorRisks = [];
+    const jurisdictionIssues = jurisdictionQuestions.map(issueForQuestion).filter(Boolean);
+    const transferIssues = jurisdictionIssues.filter((issue) => issue.type === "transfer");
+    const jurisdictionBlocks = jurisdictionIssues.filter((issue) => issue.type === "block");
+    const jurisdictionMissing = jurisdictionIssues.filter((issue) => issue.type === "missing");
+    const hasJurisdictionExit = transferIssues.length > 0 || jurisdictionBlocks.length > 0;
+    const jurisdictionReady = jurisdictionMissing.length === 0 && !hasJurisdictionExit;
+    const admissibilityIssues = admissibilityQuestions.map(issueForQuestion).filter(Boolean);
+    const admissibilityMissing = admissibilityIssues.filter((issue) => issue.type === "missing");
+    const admissibilityBlocks = admissibilityIssues.filter((issue) => issue.type === "block");
+    const totalQuestions = allScreeningQuestions().length;
+    const answeredCount = allScreeningQuestions().filter((question) => screeningState[question.id] !== "unknown").length;
+    const jurisdictionAnswered = jurisdictionQuestions.filter((question) => screeningState[question.id] !== "unknown").length;
+    const admissibilityAnswered = admissibilityQuestions.filter((question) => screeningState[question.id] !== "unknown").length;
 
-    summary.textContent = `目前已回答 ${answeredCount} / ${data.screeningQuestions.length} 題。快篩只在本頁即時計算，不會儲存。`;
+    setPhaseVisible("admissibility", jurisdictionReady);
 
-    if (hasGender) {
-      addResult(host, "warning", "疑似性平事件", "提示轉入性平程序，不進一般學生申訴主流程。", ["warning"]);
+    summary.textContent = `目前已回答 ${answeredCount} / ${totalQuestions} 題。第一層管轄分流 ${jurisdictionAnswered} / ${jurisdictionQuestions.length} 題；${jurisdictionReady ? `第二層受理要件 ${admissibilityAnswered} / ${admissibilityQuestions.length} 題。` : "第二層會在管轄分流通過後展開。"}本頁即時計算，不會儲存。`;
+
+    const specialFlagReason = hasSpecialEducation && jurisdictionReady ? {
+      title: "特教加嚴旗標",
+      body: "進入一般學生申訴流程時，節點5需啟動特教加嚴檢核。",
+      status: ["verified", "warning"],
+    } : null;
+
+    if (hasSpecialEducation && jurisdictionReady) specialPanel.classList.add("callout-warning");
+    else specialPanel.classList.remove("callout-warning");
+
+    if (hasJurisdictionExit) {
+      const title = transferIssues.length > 0 ? "第一層：不進一般學生申訴主流程" : "第一層：非一般學生申訴入口";
+      const body = transferIssues.length > 0 ? "此案應先交由其他法規程序或專用工具處理，本工具保留分流提示。" : "此案可能不屬本工具 v0.1 的一般學生申訴入口，請保留分流紀錄並確認適當管道。";
+      addResult(host, "danger", title, body, ["warning"], [...transferIssues, ...jurisdictionBlocks]);
+      flowNote.textContent = "管轄分流未進入一般學生申訴；流程卡僅供承辦人參考，不作主流程使用。";
+      return;
     }
 
-    if (hasBullying) {
-      addResult(host, "warning", "疑似霸凌事件", "提示轉入霸凌防制程序，不進一般學生申訴主流程。行為人救濟與被行為人陳情路徑僅列提示。", ["warning"]);
+    if (jurisdictionMissing.length > 0) {
+      addResult(host, "warning", "第一層：請先完成管轄分流", "先確認是否應轉性平、霸凌、特教鑑定安置輔導或非學生申訴事項；完成前不進入受理要件檢核。", ["warning"], jurisdictionMissing);
+      flowNote.textContent = "先完成第一層管轄分流；一般流程卡暫作參考。";
+      return;
     }
 
-    if (hasSpecialEducation) {
-      addResult(host, "warning", "特殊教育學生", "仍可進一般學生申訴流程，但須啟動特教加嚴檢核。", ["verified", "warning"]);
-      specialPanel.classList.add("callout-warning");
-    } else {
-      specialPanel.classList.remove("callout-warning");
+    if (admissibilityMissing.length > 0) {
+      addResult(host, "ok", "第一層通過：進入一般學生申訴受理要件", "請完成第二層受理要件；此層對應不受理事由與補正風險，不判斷申訴有無理由。", ["verified"], specialFlagReason ? [specialFlagReason, ...admissibilityMissing] : admissibilityMissing);
+      flowNote.textContent = "已通過管轄分流；正式受理前先完成第二層受理要件。";
+      return;
     }
 
-    [
-      ["elementary", "尚未確認是否為國小學生案件。"],
-      ["eligibleApplicant", "申訴人適格仍有程序風險。"],
-      ["validTarget", "申訴標的仍有程序風險。"],
-      ["knownDate", "日期未知，無法完成期限檢核。"],
-      ["completePetition", "申訴書基本欄位或附件可能需補正。"],
-    ].forEach(([id, message]) => {
-      if (screeningState[id] !== "yes") majorRisks.push(message);
-    });
-
-    majorRisks.forEach((message) => {
-      addResult(host, "danger", "程序風險", message, ["warning"]);
-    });
-
-    if (!hasGender && !hasBullying && majorRisks.length === 0) {
-      addResult(host, "ok", "一般學生申訴流程", "可進入一般學生申訴流程卡逐項檢核。", ["verified"]);
-      flowNote.textContent = "快篩未顯示性平或霸凌分流，依節點逐項檢核。";
-    } else if (hasGender || hasBullying) {
-      flowNote.textContent = "快篩顯示需先分流；一般流程卡僅供後續參考，不作主流程使用。";
-    } else {
-      flowNote.textContent = "可檢視流程卡，但需先處理上方程序風險。";
+    if (admissibilityBlocks.length > 0) {
+      addResult(host, "warning", "第二層：受理前程序風險", "可能需要補正、人工查核或作成不受理處理；本工具不自動作成結論。", ["warning"], specialFlagReason ? [specialFlagReason, ...admissibilityBlocks] : admissibilityBlocks);
+      flowNote.textContent = "需先處理受理要件風險，再進入受理後流程卡。";
+      return;
     }
 
-    if (host.children.length === 0) {
-      addResult(host, "ok", "待快篩", "請先完成快篩問題。", ["verified"]);
-    }
+    const readyBody = hasSpecialEducation ? "可進入一般學生申訴流程，並需在申評會組成節點啟動特教加嚴檢核。" : "可進入一般學生申訴流程卡逐項檢核。";
+    addResult(host, "ok", "第三層：可進入一般學生申訴流程卡", readyBody, hasSpecialEducation ? ["verified", "warning"] : ["verified"], specialFlagReason ? [specialFlagReason] : []);
+    flowNote.textContent = hasSpecialEducation ? "受理要件完成；依節點逐項檢核，並在節點5啟動特教加嚴。" : "受理要件完成；依節點逐項檢核。";
   }
 
   function renderDeadlines() {

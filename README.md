@@ -17,10 +17,11 @@ Student Appeal Procedure Checkdesk
 
 ## 使用方式
 
-1. 直接用瀏覽器開啟 `index.html`。
-2. 在「接案快篩」區勾選程序狀態。
-3. 依「分流結果提示」「期限紅線」「流程卡」逐項檢核。
-4. 需要 NotebookLM 協作時，複製頁面提供的 Prompt，貼到 NotebookLM 使用。
+1. 直接用瀏覽器開啟 `index.html`，或使用 GitHub Pages 公開網址。
+2. 在「程序入口檢核」先完成第一層管轄分流。
+3. 通過管轄分流後，再完成第二層一般學生申訴受理要件。
+4. 受理要件完成後，依「期限紅線」「流程卡」逐項檢核。
+5. 需要 NotebookLM 協作時，複製頁面提供的 Prompt，貼到 NotebookLM 使用。
 
 ## 資料安全限制
 
@@ -69,24 +70,14 @@ src/data/referenceLists.js
 docs/student-appeal-checkdesk/
 ```
 
-## GitHub Pages 發布方向
+## GitHub Pages
 
-本專案可用 GitHub Pages 以 repository root 發布純靜態檔案。
+本專案已用 GitHub Pages 以 repository root 發布純靜態檔案：
 
-建議流程：
+- Repository: `smallcannon-arch/student-appeal-flowdesk`
+- Pages: `https://smallcannon-arch.github.io/student-appeal-flowdesk/`
+- Source: `frontend/v0.1-static-checkdesk` branch `/` root
 
-1. 將功能分支合併回 `main`。
-2. 推送 `main` 到 GitHub repository。
-3. 在 GitHub repository 的 Pages 設定中，選擇 `Deploy from a branch`。
-4. Source 選擇 `main` branch 與 `/` root。
-5. 等待 GitHub Pages 發布完成。
+若後續改用 `main` 發布，需先合併分支並重新設定 Pages source。
 
 本 repository 已包含 `.nojekyll`，用於停用 GitHub Pages 預設 Jekyll 處理。
-
-## 目前尚未設定
-
-- 尚未設定 GitHub remote
-- 尚未 push
-- 尚未啟用 GitHub Pages
-- 尚未部署
-
